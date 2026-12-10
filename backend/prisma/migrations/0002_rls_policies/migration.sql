@@ -22,6 +22,19 @@ LANGUAGE sql STABLE AS $$
   SELECT COALESCE(current_setting('app.bypass_rls', true), '') = 'on'
 $$;
 
+-- Grant the application role (non-superuser, NOBYPASSRLS) access to the schema.
+-- The role is created outside migrations (infra/postgres/*.sql or by operations).
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'pmtool_app') THEN
+    GRANT USAGE ON SCHEMA public TO pmtool_app;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO pmtool_app;
+    GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO pmtool_app;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO pmtool_app;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO pmtool_app;
+  END IF;
+END $$;
+
 -- tenants: a tenant may only see its own row.
 ALTER TABLE "tenants" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "tenants" FORCE ROW LEVEL SECURITY;

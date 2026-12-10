@@ -1,6 +1,6 @@
 import { Role } from '@prisma/client';
-import { Action, can, permission } from '../../src/common/rbac/permissions';
-import { AuthContext } from '../../src/common/auth-context';
+import { Action, can, permission } from '../../../src/common/rbac/permissions';
+import { AuthContext } from '../../../src/common/auth-context';
 
 const ctx = (role: Role, membershipId = 'me'): AuthContext => ({
   userId: 'u',

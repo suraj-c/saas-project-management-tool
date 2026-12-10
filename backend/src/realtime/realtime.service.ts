@@ -1,6 +1,6 @@
 import { Injectable, Module, OnModuleDestroy, OnModuleInit, Logger } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
-import type Redis from 'ioredis';
+import Redis from 'ioredis';
 import { RedisProvider } from '../common/redis/redis.module';
 import { realtimeEventsCounter } from '../common/metrics/metrics.module';
 

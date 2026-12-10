@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { BaseClient, Issuer, generators } from 'openid-client';
-import type Redis from 'ioredis';
+import Redis from 'ioredis';
 import { ENV, Env } from '../../config/env';
 import { REDIS } from '../../common/redis/redis.module';
 import { PrismaService } from '../../common/prisma/prisma.service';

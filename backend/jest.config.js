@@ -1,14 +1,13 @@
-import type { Config } from 'jest';
-
-const base: Partial<Config> = {
+/** @type {import('jest').Config} */
+const base = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   moduleFileExtensions: ['ts', 'js', 'json'],
   rootDir: '.',
-  transform: { '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.json', isolatedModules: true }] },
+  transform: { '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.json' }] },
 };
 
-const config: Config = {
+module.exports = {
   projects: [
     {
       ...base,
@@ -16,8 +15,8 @@ const config: Config = {
       testMatch: ['<rootDir>/tests/unit/**/*.spec.ts'],
     },
     {
-      // Integration tests boot PostgreSQL 16 via Testcontainers (Docker required) unless
-      // DATABASE_URL_TEST points at an existing database.
+      // Integration tests boot PostgreSQL 16 + Redis 7 via Testcontainers (Docker required)
+      // unless DATABASE_URL_TEST / REDIS_URL_TEST point at existing services.
       ...base,
       displayName: 'integration',
       testMatch: ['<rootDir>/tests/integration/**/*.spec.ts'],
@@ -35,5 +34,3 @@ const config: Config = {
     },
   ],
 };
-
-export default config;

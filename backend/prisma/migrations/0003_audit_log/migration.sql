@@ -32,7 +32,7 @@ CREATE TABLE "audit_log_default" PARTITION OF "audit_log" DEFAULT;
 -- Creates the partition for a given month if missing. Called by audit_log_append
 -- so partitions appear lazily; ops may also pre-create them.
 CREATE OR REPLACE FUNCTION audit_log_ensure_partition(ts timestamptz) RETURNS void
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   start_month date := date_trunc('month', ts)::date;
   end_month   date := (date_trunc('month', ts) + interval '1 month')::date;
@@ -48,8 +48,9 @@ EXCEPTION WHEN duplicate_table THEN
   NULL;
 END $$;
 
--- Append with hash chain. SECURITY DEFINER so it works regardless of the caller's
--- grants; it still respects the tenant_id passed in (RLS policy on the table applies).
+-- Append with hash chain. SECURITY DEFINER so the unprivileged app role can insert
+-- and partitions can be created lazily; RLS (FORCE) still applies to the owner, so the
+-- row's tenant_id must match the caller's app.tenant_id setting.
 CREATE OR REPLACE FUNCTION audit_log_append(
   p_tenant_id uuid,
   p_actor_user_id uuid,
@@ -59,7 +60,7 @@ CREATE OR REPLACE FUNCTION audit_log_append(
   p_resource_id text,
   p_metadata jsonb
 ) RETURNS uuid
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_prev_hash text;
   v_id uuid := gen_random_uuid();

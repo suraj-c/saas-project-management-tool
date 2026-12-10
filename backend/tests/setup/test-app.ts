@@ -63,7 +63,7 @@ export class TestApp {
   }
 
   /** Invites + accepts a member with the given role in the admin's tenant. */
-  async invite(admin: TestSession, role: 'admin' | 'manager' | 'member' | 'viewer', label = role): Promise<TestSession> {
+  async invite(admin: TestSession, role: 'admin' | 'manager' | 'member' | 'viewer', label: string = role): Promise<TestSession> {
     const email = `${label}-${randomUUID().slice(0, 8)}@example.com`;
     const inv = await this.as(admin).post('/api/v1/memberships/invite').send({ email, role }).expect(201);
     const token = new URL(inv.body.acceptUrl).searchParams.get('token')!;
