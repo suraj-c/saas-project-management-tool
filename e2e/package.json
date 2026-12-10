@@ -1,0 +1,14 @@
+{
+  "name": "@pmtool/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "load": "k6 run load/scenarios.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.1",
+    "typescript": "~5.4.5"
+  }
+}
